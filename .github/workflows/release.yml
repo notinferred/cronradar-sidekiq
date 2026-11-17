@@ -1,0 +1,44 @@
+name: Release to RubyGems
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: rubygems
+    permissions:
+      contents: read
+      id-token: write # RubyGems trusted publishing exchanges this OIDC token for a short-lived API key
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: Test
+        run: bundle exec rake test
+
+      - name: Check the tag matches the gem version
+        run: |
+          version=$(ruby -Ilib -e 'require "cronradar/sidekiq/version"; print CronRadar::Sidekiq::VERSION')
+          test "v$version" = "$GITHUB_REF_NAME"
+
+      - name: Build gem
+        run: gem build cronradar-sidekiq.gemspec
+
+      # RUBYGEMS_TRUSTED_PUBLISHER_ROLE is a placeholder: set it to the role token rubygems.org shows
+      # after adding this repository and workflow as a trusted publisher (it starts with rg_oidc_akr_).
+      - uses: rubygems/configure-rubygems-credentials@v1.0.0
+        with:
+          role-to-assume: ${{ secrets.RUBYGEMS_TRUSTED_PUBLISHER_ROLE }}
+
+      - name: Publish
+        run: gem push cronradar-sidekiq-*.gem
