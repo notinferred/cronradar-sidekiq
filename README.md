@@ -214,7 +214,7 @@ Monitoring never changes what your jobs do:
 **No jobs appear in CronRadar.** Check the Sidekiq server's stderr for `[CronRadar.Sidekiq]` lines. `CRONRADAR_API_KEY is not set` means the server process does not see the key; set it where Sidekiq runs, not only in the web process. `neither sidekiq-cron nor sidekiq-scheduler is loaded` means the scheduler gem is not required in that process. In plain Ruby, call `setup` after requiring the scheduler. Then confirm the key reaches CronRadar without printing it:
 
 ```bash
-curl --fail-with-body --silent --show-error --user "$CRONRADAR_API_KEY:" "https://cron.life/api/v1/sync/status"
+printf 'user = "%s:"\n' "$CRONRADAR_API_KEY" | curl --fail-with-body --silent --show-error --max-time 5 -K - "https://cron.life/api/v1/sync/status"
 ```
 
 **A job is listed but never reports a run.** The run must be enqueued by the scheduler; `perform_async` and web UI **Enqueue now** runs are not reported. Check that the job is enabled in the scheduler and that Sidekiq processes its queue.
