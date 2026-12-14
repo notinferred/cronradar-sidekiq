@@ -17,6 +17,23 @@ class ScheduleTest < Minitest::Test
     assert_match(/not a recurring schedule/, reboot.skipped)
   end
 
+  def test_the_day_and_marker_is_stripped_and_declared_as_both
+    translation = Schedule.cron("0 9 1& * 1")
+
+    assert_equal "0 9 1 * 1", translation.cron
+    assert_equal "both", translation.day_matching
+    assert_equal "0 9 1-7 * 1", Schedule.cron("0 9 1-7 * 1&").cron
+    assert_equal "both", Schedule.cron("0 9 1-7 * 1&").day_matching
+    assert_equal "0 9 1 * 1", Schedule.cron("0 0 9 1& * 1 UTC").cron
+    assert_equal "both", Schedule.cron("0 0 9 1& * 1 UTC").day_matching
+  end
+
+  def test_expressions_without_the_marker_declare_no_day_matching
+    assert_nil Schedule.cron("0 9 1 * 1").day_matching
+    assert_nil Schedule.cron("@daily").day_matching
+    assert_nil Schedule.interval("30m").day_matching
+  end
+
   def test_a_fixed_seconds_field_is_dropped
     assert_equal "0 2 * * *", Schedule.cron("30 0 2 * * *").cron
   end

@@ -40,6 +40,16 @@ class DiscoveryTest < Minitest::Test
     assert_includes output, 'sidekiq-cron job "every ten seconds" is not monitored'
   end
 
+  def test_a_day_and_marker_is_declared_as_both_without_the_marker_in_the_schedule
+    Sidekiq::Cron::Job.registry = [cron_job("name" => "month start", "cron" => "0 9 1& * 1"),
+                                   cron_job("name" => "plain", "cron" => "0 9 1 * 1")]
+
+    monitors, = discovered
+
+    assert_equal [{ key: "month-start", name: "month start", schedule: "0 9 1 * 1", dayMatching: "both" },
+                  { key: "plain", name: "Plain", schedule: "0 9 1 * 1" }], monitors
+  end
+
   def test_cron_grace_period_option_is_declared
     cron_job("name" => "slow import", "cron" => "@daily", "cronradar_grace_period" => 900)
     Sidekiq::Cron::Job.registry = [cron_job("name" => "slow import", "cron" => "@daily")]

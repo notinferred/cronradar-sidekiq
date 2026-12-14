@@ -20,6 +20,13 @@ class ServerMiddlewareTest < Minitest::Test
     assert_same error, raised
   end
 
+  def test_the_day_matching_rule_travels_with_the_start
+    monitor = { "key" => "nightly-report", "schedule" => "0 9 1 * 1", "grace_period" => nil, "day_matching" => "both" }
+    middleware.call(ReportWorker.new, scheduled_job("cronradar_monitor" => monitor), "default") { :done }
+
+    assert_equal "both", @transport.queries[0]["dayMatching"]
+  end
+
   def test_jobs_not_enqueued_by_a_scheduler_are_not_reported
     result = middleware.call(ReportWorker.new, { "class" => "ReportWorker", "jid" => "x" }, "default") { :done }
 
