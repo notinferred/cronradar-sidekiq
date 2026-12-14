@@ -5,7 +5,9 @@ module CronRadar
     module Schedule
       # cron: five-field schedule or shortcut. grace_period: seconds, set for intervals.
       # time_zone: the zone written in the schedule. skipped: why it has no translation.
-      Translation = Struct.new(:cron, :grace_period, :time_zone, :skipped)
+      # day_matching: "both" when Fugit's day-AND marker (&) makes day-of-month and day-of-week
+      # both have to match, nil otherwise so CronRadar applies its default either-field rule.
+      Translation = Struct.new(:cron, :grace_period, :time_zone, :skipped, :day_matching)
 
       SHORTCUTS = %w[@yearly @annually @monthly @weekly @daily @midnight @hourly].freeze
       CRON_FIELD = /\A(?:[\d*?#,\/\-LW]|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|sun|mon|tue|wed|thu|fri|sat)+\z/i.freeze
@@ -16,6 +18,7 @@ module CronRadar
       def cron(expression)
         tokens = expression.to_s.strip.split(/\s+/)
         time_zone = tokens.pop if [2, 6, 7].include?(tokens.length) && time_zone_token?(tokens.last)
+        day_and = strip_day_and(tokens)
 
         translation =
           if tokens.length == 1 && tokens.first.start_with?("@")
@@ -28,7 +31,19 @@ module CronRadar
             natural_language(expression)
           end
         translation.time_zone ||= time_zone
+        translation.day_matching = "both" if day_and && translation.cron
         translation
+      end
+
+      # Fugit writes its day-AND marker on a day field (`0 9 1& * 1`), which the server's parser does not
+      # accept. Removes it from the day-of-month and day-of-week fields and reports whether it was there.
+      def strip_day_and(tokens)
+        day_fields = case tokens.length
+                     when 5 then [2, 4]
+                     when 6 then [3, 5]
+                     else []
+                     end
+        day_fields.count { |index| tokens[index].include?("&") && tokens[index] = tokens[index].delete("&") }.positive?
       end
 
       # sidekiq-scheduler "every" and "interval" values such as "30m", "1h30m" or ["1h", { first_in: "5m" }].

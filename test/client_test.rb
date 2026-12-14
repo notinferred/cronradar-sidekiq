@@ -16,6 +16,14 @@ class ClientTest < Minitest::Test
     assert_equal "cronradar-sidekiq/#{CronRadar::Sidekiq::VERSION}", request["User-Agent"]
   end
 
+  def test_start_carries_the_day_matching_rule_when_given
+    @client.start_job("job", schedule: "0 9 1 * 1", day_matching: "both")
+    @client.start_job("other", schedule: "0 9 1 * 1")
+
+    assert_equal "both", @transport.queries[0]["dayMatching"]
+    refute @transport.queries[1].key?("dayMatching")
+  end
+
   def test_complete_and_fail_omit_absent_parameters_and_bound_the_message
     @client.complete_job("job", run_id: "jid1", attempt: 1)
     @client.fail_job("job", message: "x" * 1500, run_id: "jid1", attempt: 1)

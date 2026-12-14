@@ -7,9 +7,10 @@ module CronRadar
   module Sidekiq
     # Reads the sidekiq-cron and sidekiq-scheduler registries and turns each entry into a monitor.
     module Discovery
-      Monitor = Struct.new(:key, :name, :schedule, :grace_period) do
+      Monitor = Struct.new(:key, :name, :schedule, :grace_period, :day_matching) do
         def to_sync
-          { key: key, name: name, schedule: schedule, gracePeriod: grace_period }.reject { |_, value| value.nil? }
+          { key: key, name: name, schedule: schedule, gracePeriod: grace_period, dayMatching: day_matching }
+            .reject { |_, value| value.nil? }
         end
       end
 
@@ -100,7 +101,8 @@ module CronRadar
                         "schedules in the application's time zone; set it to #{translation.time_zone} in the application's settings.")
         end
         grace = grace_period(grace_override, name) || translation.grace_period
-        Monitor.new(MonitorKey.from_name(key_source), MonitorKey.display_name(name), translation.cron, grace)
+        Monitor.new(MonitorKey.from_name(key_source), MonitorKey.display_name(name), translation.cron, grace,
+                    translation.day_matching)
       end
 
       def grace_period(value, name)

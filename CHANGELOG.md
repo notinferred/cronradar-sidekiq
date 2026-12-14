@@ -4,6 +4,10 @@ All notable changes to this gem are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- A cron expression with fugit's day-AND marker (`0 9 1& * 1`) is declared with `dayMatching: "both"` in sync and in start reports, and the `&` is removed from the schedule sent to CronRadar, whose parser does not accept it. Expressions without the marker send no `dayMatching`.
+
 ## [0.1.0] - not yet published
 
 ### Added

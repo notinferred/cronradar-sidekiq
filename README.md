@@ -121,6 +121,7 @@ The monitor key comes from the schedule entry's name: lowercase, with every run 
 | `30 0 2 * * *` (sidekiq-cron seconds field) | `0 2 * * *` |
 | `0 2 * * * America/New_York` | `0 2 * * *`, with a warning to set the application's time zone |
 | `every day at 5pm` (sidekiq-cron natural language) | `0 17 * * *` |
+| `0 9 1& * 1` (fugit day-AND marker `&`) | `0 9 1 * 1`, with `dayMatching: "both"`; without the marker nothing is sent and CronRadar matches either day field |
 | `every: "30m"` (sidekiq-scheduler) | `*/30 * * * *`, with a 1,800-second grace period |
 | `every: "6h"` | `0 */6 * * *`, with a 21,600-second grace period |
 

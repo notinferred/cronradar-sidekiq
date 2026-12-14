@@ -37,6 +37,14 @@ class TaggingTest < Minitest::Test
     refute message.key?("cronradar_monitor")
   end
 
+  def test_the_payload_carries_day_matching_only_when_declared
+    both = CronRadar::Sidekiq::Discovery::Monitor.new("k", "K", "0 9 1 * 1", nil, "both")
+    plain = CronRadar::Sidekiq::Discovery::Monitor.new("k", "K", "0 9 1 * 1", nil)
+
+    assert_equal "both", Tagging.payload(both)["day_matching"]
+    refute Tagging.payload(plain).key?("day_matching")
+  end
+
   def test_the_mark_is_cleared_when_the_enqueue_raises
     monitor = CronRadar::Sidekiq::Discovery::Monitor.new("k", "K", "@daily", nil)
 

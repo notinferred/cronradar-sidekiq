@@ -24,8 +24,9 @@ module CronRadar
         @transport = transport || method(:net_http)
       end
 
-      def start_job(key, schedule: nil, grace_period: nil, run_id: nil, attempt: nil)
-        ping(key, "start", schedule: schedule, gracePeriod: grace_period, run_id: run_id, attempt: attempt)
+      def start_job(key, schedule: nil, grace_period: nil, day_matching: nil, run_id: nil, attempt: nil)
+        ping(key, "start", schedule: schedule, gracePeriod: grace_period, dayMatching: day_matching,
+                           run_id: run_id, attempt: attempt)
       end
 
       def complete_job(key, run_id: nil, attempt: nil)

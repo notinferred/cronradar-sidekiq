@@ -25,7 +25,9 @@ module CronRadar
       end
 
       def payload(monitor)
-        { "key" => monitor.key, "schedule" => monitor.schedule, "grace_period" => monitor.grace_period }
+        tag = { "key" => monitor.key, "schedule" => monitor.schedule, "grace_period" => monitor.grace_period }
+        tag["day_matching"] = monitor.day_matching if monitor.day_matching
+        tag
       end
 
       # Each scheduler's monitor lookup is guarded: a failure means the run goes unreported, never unenqueued.

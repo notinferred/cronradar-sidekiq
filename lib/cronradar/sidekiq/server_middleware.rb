@@ -17,7 +17,8 @@ module CronRadar
         return yield unless monitor.is_a?(Hash) && monitor["key"]
 
         run = { run_id: job["jid"], attempt: attempt(job) }
-        @client.start_job(monitor["key"], schedule: monitor["schedule"], grace_period: monitor["grace_period"], **run)
+        @client.start_job(monitor["key"], schedule: monitor["schedule"], grace_period: monitor["grace_period"],
+                                          day_matching: monitor["day_matching"], **run)
         # Exception, not StandardError: every failure is observed, then re-raised unchanged.
         begin
           result = yield
