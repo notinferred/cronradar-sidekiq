@@ -2,12 +2,12 @@
 
 Monitoring for every scheduled Sidekiq job: install the gem, and each sidekiq-cron job and sidekiq-scheduler entry is registered with CronRadar, watched for missed runs, and reported when it fails, with no per-job setup.
 
-Install the tested source revision with Bundler and Git. Version 0.1.0 is not on RubyGems yet. You can also use [HTTP check-ins](https://docs.cronradar.com/api-reference) if your build only accepts registry packages.
-
 ## Install
 
+Run this in your Sidekiq application, alongside its Gemfile.
+
 ```bash
-bundle add cronradar-sidekiq --git=https://github.com/notinferred/cronradar-sidekiq.git --ref=03c305b359c74ba72d97e65beef31e730f54dbcf
+bundle add cronradar-sidekiq
 ```
 
 Requires Ruby 2.7 or later, Sidekiq 7 or 8, and either [sidekiq-cron](https://github.com/sidekiq-cron/sidekiq-cron) or [sidekiq-scheduler](https://github.com/sidekiq-scheduler/sidekiq-scheduler) (or both). The gem has no other runtime dependency; it talks to CronRadar with Ruby's standard `net/http`.
@@ -244,7 +244,7 @@ From manual pings or another monitor: keep the old reports until the gem's monit
 - Documentation: [docs.cronradar.com/integrations/sidekiq](https://docs.cronradar.com/integrations/sidekiq)
 - HTTP API: [docs.cronradar.com/api-reference](https://docs.cronradar.com/api-reference)
 - OpenAPI contract: [docs.cronradar.com/openapi.json](https://docs.cronradar.com/openapi.json)
-- [Tested source on GitHub](https://github.com/notinferred/cronradar-sidekiq/tree/03c305b359c74ba72d97e65beef31e730f54dbcf)
+- [View the gem on RubyGems](https://rubygems.org/gems/cronradar-sidekiq)
 - Source: [github.com/notinferred/cronradar-sidekiq](https://github.com/notinferred/cronradar-sidekiq)
 - Support: support@cronradar.com
 
