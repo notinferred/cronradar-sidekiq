@@ -2,12 +2,12 @@
 
 Monitoring for every scheduled Sidekiq job: install the gem, and each sidekiq-cron job and sidekiq-scheduler entry is registered with CronRadar, watched for missed runs, and reported when it fails, with no per-job setup.
 
-> **Status:** version 0.1.0 is not yet published to RubyGems. Until it is, the install command below fails; report jobs with the [HTTP API](https://docs.cronradar.com/api-reference) instead.
+Install the tested source revision with Bundler and Git. Version 0.1.0 is not on RubyGems yet. You can also use [HTTP check-ins](https://docs.cronradar.com/api-reference) if your build only accepts registry packages.
 
 ## Install
 
 ```bash
-bundle add cronradar-sidekiq
+bundle add cronradar-sidekiq --git=https://github.com/notinferred/cronradar-sidekiq.git --ref=03c305b359c74ba72d97e65beef31e730f54dbcf
 ```
 
 Requires Ruby 2.7 or later, Sidekiq 7 or 8, and either [sidekiq-cron](https://github.com/sidekiq-cron/sidekiq-cron) or [sidekiq-scheduler](https://github.com/sidekiq-scheduler/sidekiq-scheduler) (or both). The gem has no other runtime dependency; it talks to CronRadar with Ruby's standard `net/http`.
@@ -17,7 +17,7 @@ Requires Ruby 2.7 or later, Sidekiq 7 or 8, and either [sidekiq-cron](https://gi
 The only required configuration is the API key, read from `CRONRADAR_API_KEY` in the Sidekiq process:
 
 ```bash
-export CRONRADAR_API_KEY=ck_app_xxxxxxxxxxxxxxxxxxxx
+export CRONRADAR_API_KEY="$(cat /run/secrets/cronradar-api-key)"
 ```
 
 Get the key from the CronRadar dashboard at [app.cronradar.com](https://app.cronradar.com), in your application's settings. Keys have the form `ck_app_<application>_<secret>`.
@@ -30,7 +30,7 @@ Create a separate CronRadar application and API key for production, staging, and
 
 **Rails.** Adding the gem is the whole setup. A Railtie installs monitoring in every Sidekiq server process after your initializers run; web processes are left unchanged. Restart Sidekiq after `bundle add`.
 
-**Plain Ruby.** Call `CronRadar::Sidekiq.setup` where Sidekiq is configured, after requiring your scheduler:
+**Plain Ruby.** Call `CronRadar::Sidekiq.setup` in the server configuration after requiring your scheduler. This example uses sidekiq-cron. If you use sidekiq-scheduler, change the second line to `require "sidekiq-scheduler"`.
 
 ```ruby
 require "sidekiq"
@@ -244,7 +244,7 @@ From manual pings or another monitor: keep the old reports until the gem's monit
 - Documentation: [docs.cronradar.com/integrations/sidekiq](https://docs.cronradar.com/integrations/sidekiq)
 - HTTP API: [docs.cronradar.com/api-reference](https://docs.cronradar.com/api-reference)
 - OpenAPI contract: [docs.cronradar.com/openapi.json](https://docs.cronradar.com/openapi.json)
-- RubyGems: [rubygems.org/gems/cronradar-sidekiq](https://rubygems.org/gems/cronradar-sidekiq)
+- [Tested source on GitHub](https://github.com/notinferred/cronradar-sidekiq/tree/03c305b359c74ba72d97e65beef31e730f54dbcf)
 - Source: [github.com/notinferred/cronradar-sidekiq](https://github.com/notinferred/cronradar-sidekiq)
 - Support: support@cronradar.com
 
