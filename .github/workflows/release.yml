@@ -34,12 +34,11 @@ jobs:
       - name: Build gem
         run: gem build cronradar-sidekiq.gemspec
 
-      # A pending publisher needs the RubyGems account ID for the first release.
-      # Once the gem exists, remove RUBYGEMS_OWNER_ID from the environment.
+      # Only the first release uses the pending publisher for the cronradar account.
       - uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
         with:
           trusted-publisher: true
-          owner: ${{ vars.RUBYGEMS_OWNER_ID }}
+          owner: ${{ github.ref_name == 'v0.1.0' && '258602' || '' }}
 
       - name: Publish
         run: gem push cronradar-sidekiq-*.gem

@@ -147,7 +147,7 @@ module SidekiqScheduler
   end
 end
 
-require "cronradar/sidekiq"
+require "cronradar-sidekiq"
 
 class ReportWorker
   def self.get_sidekiq_options
